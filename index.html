@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>提欧皮测测测</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ======================================================
+       CSS 变量 — 三套主题
+    ====================================================== */
+    :root {
+      --bg1: #0d0b1e; --bg2: #1a1535; --bg3: #0f1623;
+      --accent1: #c084fc; --accent2: #818cf8; --accent3: #38bdf8;
+      --card-bg: rgba(255,255,255,0.055);
+      --card-border: rgba(255,255,255,0.11);
+      --title-grad: linear-gradient(120deg, #f0c8ff 0%, #a78bfa 50%, #7ee8fa 100%);
+      --btn-grad: linear-gradient(90deg, #c084fc, #818cf8, #38bdf8);
+      --btn-shadow: rgba(129,140,248,0.45);
+      --tag-bg: rgba(167,139,250,0.16); --tag-border: rgba(167,139,250,0.35); --tag-color: #c4b5fd;
+      --quote-border: #a78bfa; --quote-bg: rgba(167,139,250,0.1); --quote-color: #e2d9f3;
+      --avatar-grad: linear-gradient(135deg, #c084fc, #818cf8, #38bdf8);
+      --progress-grad: linear-gradient(90deg, #c084fc, #38bdf8);
+      --opt-hover-bg: rgba(167,139,250,0.2); --opt-hover-border: #a78bfa;
+      --opt-sel-grad: linear-gradient(90deg,rgba(192,132,252,0.3),rgba(56,189,248,0.2));
+      --opt-sel-border: #c084fc;
+    }
+
+    /* 嬷嬷版 — 公主系：深玫瑰金 */
+    body[data-mode="mama"] {
+      --bg1: #1a0a12; --bg2: #2d1120; --bg3: #170d18;
+      --accent1: #f472b6; --accent2: #e879a0; --accent3: #fbbf24;
+      --title-grad: linear-gradient(120deg, #fce7f3 0%, #f472b6 45%, #fbbf24 100%);
+      --btn-grad: linear-gradient(90deg, #f472b6, #c026d3, #fbbf24);
+      --btn-shadow: rgba(244,114,182,0.45);
+      --tag-bg: rgba(244,114,182,0.16); --tag-border: rgba(244,114,182,0.38); --tag-color: #fbcfe8;
+      --quote-border: #f472b6; --quote-bg: rgba(244,114,182,0.1); --quote-color: #fce7f3;
+      --avatar-grad: linear-gradient(135deg, #f472b6, #c026d3, #fbbf24);
+      --progress-grad: linear-gradient(90deg, #f472b6, #fbbf24);
+      --opt-hover-bg: rgba(244,114,182,0.2); --opt-hover-border: #f472b6;
+      --opt-sel-grad: linear-gradient(90deg,rgba(244,114,182,0.3),rgba(251,191,36,0.2));
+      --opt-sel-border: #f472b6;
+    }
+
+    /* 公公版 — 暗钢系：冷蓝黑 */
+    body[data-mode="gong"] {
+      --bg1: #020617; --bg2: #0c1a2e; --bg3: #080f1a;
+      --accent1: #38bdf8; --accent2: #6366f1; --accent3: #e2e8f0;
+      --title-grad: linear-gradient(120deg, #e2e8f0 0%, #38bdf8 50%, #6366f1 100%);
+      --btn-grad: linear-gradient(90deg, #1e40af, #0ea5e9, #6366f1);
+      --btn-shadow: rgba(56,189,248,0.4);
+      --tag-bg: rgba(56,189,248,0.14); --tag-border: rgba(56,189,248,0.32); --tag-color: #bae6fd;
+      --quote-border: #38bdf8; --quote-bg: rgba(56,189,248,0.08); --quote-color: #e2e8f0;
+      --avatar-grad: linear-gradient(135deg, #1e40af, #0ea5e9, #6366f1);
+      --progress-grad: linear-gradient(90deg, #0ea5e9, #6366f1);
+      --opt-hover-bg: rgba(56,189,248,0.18); --opt-hover-border: #38bdf8;
+      --opt-sel-grad: linear-gradient(90deg,rgba(56,189,248,0.25),rgba(99,102,241,0.2));
+      --opt-sel-border: #38bdf8;
+    }
+
+    body {
+      font-family: 'PingFang SC', 'Noto Serif SC', 'Microsoft YaHei', sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 20% 20%, var(--bg2) 0%, var(--bg1) 50%, var(--bg3) 100%);
+      color: #fff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 20px 60px;
+      transition: background 0.6s ease;
+    }
+    .container { width: 100%; max-width: 640px; }
+
+    /* ======================================================
+       模式选择页
+    ====================================================== */
+    #page-mode { text-align: center; animation: fadeUp 0.9s cubic-bezier(.16,1,.3,1); }
+
+    .logo-mark {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 6px;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+    .site-title {
+      font-size: clamp(32px, 8vw, 58px);
+      font-weight: 900;
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+    .site-sub {
+      font-size: 14px;
+      color: rgba(255,255,255,0.38);
+      margin-bottom: 52px;
+      letter-spacing: 0.5px;
+      line-height: 1.8;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 520px) {
+      .mode-cards { grid-template-columns: 1fr; max-width: 280px; margin-left: auto; margin-right: auto; }
+    }
+    .mode-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 28px 16px 24px;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(.16,1,.3,1), box-shadow 0.28s, border-color 0.28s;
+      text-align: center;
+      backdrop-filter: blur(20px);
+    }
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .mode-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--accent1);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px var(--accent1);
+    }
+    .mode-card-member:hover { border-color: #c084fc; box-shadow: 0 20px 60px rgba(192,132,252,0.2), 0 0 0 1px #c084fc; }
+    .mode-card-mama:hover  { border-color: #f472b6; box-shadow: 0 20px 60px rgba(244,114,182,0.2), 0 0 0 1px #f472b6; }
+    .mode-card-gong:hover  { border-color: #38bdf8; box-shadow: 0 20px 60px rgba(56,189,248,0.2),  0 0 0 1px #38bdf8; }
+
+    .mode-icon { font-size: 40px; margin-bottom: 14px; display: block; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4)); }
+    .mode-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .mode-card-member .mode-badge { background: linear-gradient(90deg,#c084fc,#818cf8); color:#fff; }
+    .mode-card-mama  .mode-badge { background: linear-gradient(90deg,#f472b6,#c026d3); color:#fff; }
+    .mode-card-gong  .mode-badge { background: linear-gradient(90deg,#0ea5e9,#6366f1); color:#fff; }
+    .mode-name {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .mode-card-member .mode-name { background: linear-gradient(120deg,#f0c8ff,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .mode-card-mama  .mode-name { background: linear-gradient(120deg,#fce7f3,#f472b6,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .mode-card-gong  .mode-name { background: linear-gradient(120deg,#e2e8f0,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .mode-desc { font-size: 11px; color: rgba(255,255,255,0.42); line-height: 1.75; }
+    .divider { width: 40px; height: 1px; background: rgba(255,255,255,0.12); margin: 0 auto 8px; border-radius: 999px; }
+
+    /* ======================================================
+       通用组件
+    ====================================================== */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: rgba(255,255,255,0.36); font-size: 12px; letter-spacing: 1px;
+      cursor: pointer; margin-bottom: 20px;
+      background: none; border: none; padding: 0;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .back-btn:hover { color: rgba(255,255,255,0.75); transform: translateX(-3px); }
+
+    /* ======================================================
+       开始页
+    ====================================================== */
+    .start-page { display: none; animation: fadeUp 0.7s cubic-bezier(.16,1,.3,1); text-align: center; }
+
+    .badge-sm {
+      display: inline-block;
+      font-size: 11px; font-weight: 700; letter-spacing: 4px;
+      padding: 5px 18px; border-radius: 999px; margin-bottom: 20px;
+      border: 1px solid;
+    }
+    body:not([data-mode]) .badge-sm,
+    body[data-mode="member"] .badge-sm { background: rgba(192,132,252,0.15); border-color: rgba(192,132,252,0.4); color: #d8b4fe; }
+    body[data-mode="mama"]  .badge-sm { background: rgba(244,114,182,0.12); border-color: rgba(244,114,182,0.4); color: #fbcfe8; }
+    body[data-mode="gong"]  .badge-sm { background: rgba(56,189,248,0.12);  border-color: rgba(56,189,248,0.4);  color: #bae6fd; }
+
+    .start-title {
+      font-size: clamp(28px, 7vw, 48px);
+      font-weight: 900;
+      background: var(--title-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1.25; margin-bottom: 14px; letter-spacing: -0.5px;
+    }
+    .start-sub { font-size: 13px; color: rgba(255,255,255,0.45); margin-bottom: 32px; line-height: 1.9; }
+
+    .members-preview { display: flex; justify-content: center; gap: 8px; margin-bottom: 36px; flex-wrap: wrap; }
+    .member-chip {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 999px; padding: 6px 16px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+      transition: all 0.2s;
+    }
+    .member-chip:hover { background: rgba(255,255,255,0.12); }
+
+    .btn-start {
+      display: inline-block;
+      background: var(--btn-grad);
+      color: #fff; font-size: 16px; font-weight: 700;
+      padding: 16px 56px; border-radius: 999px; border: none; cursor: pointer;
+      box-shadow: 0 8px 36px var(--btn-shadow);
+      transition: transform 0.25s cubic-bezier(.16,1,.3,1), box-shadow 0.25s;
+      letter-spacing: 1px;
+    }
+    .btn-start:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 16px 48px var(--btn-shadow); }
+    .pulse { animation: pulse 2.5s ease-in-out infinite; }
+    .disclaimer { margin-top: 18px; font-size: 11px; color: rgba(255,255,255,0.2); }
+
+    /* 嬷嬷开始页装饰 */
+    body[data-mode="mama"] .start-title::after {
+      content: ' ✿';
+    }
+
+    /* ======================================================
+       问题页
+    ====================================================== */
+    .quiz-page { display: none; animation: fadeUp 0.5s cubic-bezier(.16,1,.3,1); }
+    .progress-label { font-size: 11px; color: rgba(255,255,255,0.35); margin-bottom: 8px; text-align: right; letter-spacing: 1px; }
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.08); border-radius: 999px;
+      height: 4px; margin-bottom: 22px; overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%; background: var(--progress-grad);
+      border-radius: 999px; transition: width 0.5s cubic-bezier(.16,1,.3,1);
+    }
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 28px; padding: 32px 28px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .q-number { font-size: 10px; color: var(--accent1); font-weight: 800; letter-spacing: 3px; margin-bottom: 10px; }
+    .q-emoji { font-size: 30px; display: block; margin-bottom: 10px; }
+    .q-text { font-size: clamp(16px, 4vw, 21px); font-weight: 700; line-height: 1.6; margin-bottom: 26px; letter-spacing: 0.2px; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn {
+      background: rgba(255,255,255,0.055);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.88); border-radius: 16px;
+      padding: 14px 18px; font-size: 14px; cursor: pointer;
+      text-align: left; line-height: 1.6;
+      transition: all 0.22s cubic-bezier(.16,1,.3,1);
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .option-btn:hover {
+      background: var(--opt-hover-bg);
+      border-color: var(--opt-hover-border);
+      transform: translateX(5px);
+      color: #fff;
+    }
+    .option-btn.selected {
+      background: var(--opt-sel-grad);
+      border-color: var(--opt-sel-border);
+      color: #fff;
+    }
+    .option-label {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 26px; height: 26px; border-radius: 8px;
+      background: rgba(255,255,255,0.1); font-size: 11px; font-weight: 800;
+      flex-shrink: 0; margin-top: 1px; letter-spacing: 0;
+    }
+
+    /* ======================================================
+       结果页
+    ====================================================== */
+    .result-page { display: none; animation: fadeUp 0.7s cubic-bezier(.16,1,.3,1); text-align: center; }
+    .result-header { font-size: 12px; color: rgba(255,255,255,0.38); margin-bottom: 6px; letter-spacing: 3px; text-transform: uppercase; }
+    .result-name {
+      font-size: clamp(38px, 10vw, 68px); font-weight: 900;
+      background: var(--title-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 4px; letter-spacing: -1px; line-height: 1.1;
+    }
+    .result-en { font-size: 14px; color: rgba(255,255,255,0.32); font-weight: 600; margin-bottom: 28px; letter-spacing: 4px; }
+    .result-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 28px; padding: 30px 26px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+      margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: -40px; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, var(--accent1) 0%, transparent 70%);
+      opacity: 0.08; pointer-events: none;
+    }
+    .result-avatar {
+      width: 96px; height: 96px; border-radius: 50%;
+      background: var(--avatar-grad);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 42px; margin: 0 auto 20px;
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.06), 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .result-quote {
+      background: var(--quote-bg);
+      border-left: 3px solid var(--quote-border);
+      border-radius: 0 14px 14px 0;
+      padding: 13px 18px; margin-bottom: 18px;
+      font-size: 13px; color: var(--quote-color);
+      font-style: italic; text-align: left; line-height: 1.8;
+    }
+    .result-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 18px; }
+    .tag {
+      background: var(--tag-bg); border: 1px solid var(--tag-border);
+      padding: 4px 14px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; color: var(--tag-color); letter-spacing: 0.5px;
+    }
+    .result-desc { font-size: 13.5px; line-height: 1.95; color: rgba(255,255,255,0.72); text-align: left; }
+    .result-info {
+      display: flex; justify-content: center; gap: 20px; margin-top: 20px;
+      padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.07); flex-wrap: wrap;
+    }
+    .info-item { text-align: center; }
+    .info-label { font-size: 10px; color: rgba(255,255,255,0.28); margin-bottom: 4px; letter-spacing: 1.5px; text-transform: uppercase; }
+    .info-val { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.85); }
+
+    /* 按钮组 */
+    .result-btns { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-retry {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 600; padding: 13px 32px;
+      border-radius: 999px; cursor: pointer; transition: all 0.22s;
+    }
+    .btn-retry:hover { background: rgba(255,255,255,0.14); transform: translateY(-2px); color: #fff; }
+    .btn-share {
+      background: var(--btn-grad); color: #fff;
+      font-size: 14px; font-weight: 700; padding: 13px 32px;
+      border-radius: 999px; border: none; cursor: pointer;
+      box-shadow: 0 6px 24px var(--btn-shadow);
+      transition: all 0.22s;
+    }
+    .btn-share:hover { transform: translateY(-2px); box-shadow: 0 12px 36px var(--btn-shadow); }
+    .btn-other {
+      background: transparent; border: 1px solid rgba(255,255,255,0.13);
+      color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 600; padding: 12px 32px;
+      border-radius: 999px; cursor: pointer; transition: all 0.22s;
+    }
+    .btn-other:hover { border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.8); transform: translateY(-2px); }
+
+    /* ======================================================
+       动画
+    ====================================================== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); box-shadow: 0 8px 36px var(--btn-shadow); }
+      50%      { transform: scale(1.04); box-shadow: 0 12px 48px var(--btn-shadow); }
+    }
+    .confetti { position: fixed; pointer-events: none; z-index: 999; }
+
+    /* ======================================================
+       嬷嬷版特有：浮动花瓣装饰
+    ====================================================== */
+    body[data-mode="mama"] .result-card::after {
+      content: '✿ ✾ ✿';
+      position: absolute; bottom: 12px; right: 16px;
+      font-size: 14px; color: rgba(244,114,182,0.25);
+      letter-spacing: 4px; pointer-events: none;
+    }
+    /* 公公版特有：锐利线条装饰 */
+    body[data-mode="gong"] .question-card {
+      border-radius: 20px;
+    }
+    body[data-mode="gong"] .option-btn {
+      border-radius: 12px;
+    }
+    body[data-mode="gong"] .result-card {
+      border-radius: 20px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ========== 模式选择 ========== -->
+  <div id="page-mode">
+    <p class="logo-mark">T · O · P</p>
+    <div class="site-title">登陆少年<br/>测测测</div>
+    <p class="site-sub">登无废梗，主打一个原创 ✨<br/>选一个版本开始你的测试</p>
+    <div class="mode-cards">
+      <div class="mode-card mode-card-member" onclick="showStart('member')">
+        <span class="mode-badge">灵魂测试</span>
+        <span class="mode-icon">🪞</span>
+        <div class="mode-name">你是哪个<br/>登登？</div>
+        <div class="mode-desc">测出你的灵魂成员<br/>22x / Zack / Jeremy<br/>LEFT / Su</div>
+      </div>
+      <div class="mode-card mode-card-mama" onclick="showStart('mama')">
+        <span class="mode-badge">NEW ✨</span>
+        <span class="mode-icon">🫶</span>
+        <div class="mode-name">你适合做<br/>谁的嬷嬷？</div>
+        <div class="mode-desc">你的嬷嬷能量匹配<br/>哪一位登登？<br/>做嬷嬷被自己伟大哭了</div>
+      </div>
+      <div class="mode-card mode-card-gong" onclick="showStart('gong')">
+        <span class="mode-badge">NEW 🔥</span>
+        <span class="mode-icon">⚔️</span>
+        <div class="mode-name">你适合做<br/>谁的公公？</div>
+        <div class="mode-desc">你的公公属性匹配哪位？<br/>攻梦女/磕攻向CP专属<br/>测出你的那个攻</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 登登版开始页 ========== -->
+  <div id="start-member" class="start-page">
+    <button class="back-btn" onclick="goBack('start-member')">← 返回选择</button>
+    <div class="badge-sm">提 · 欧 · 皮</div>
+    <div class="start-title">你是五小登里的<br/>哪个登登？</div>
+    <p class="start-sub">
+      "登无废梗，主打一个原创，但是都超级好笑"<br/>
+      📖 10道题，测出你的灵魂成员
+    </p>
+    <div class="members-preview">
+      <div class="member-chip">👑 朱志鑫 22x</div>
+      <div class="member-chip">⚡ 张泽禹 Zack</div>
+      <div class="member-chip">🌙 张极 Jeremy</div>
+      <div class="member-chip">🗺️ 左航 LEFT</div>
+      <div class="member-chip">🌟 苏新皓 Su</div>
+    </div>
+    <button class="btn-start pulse" onclick="startQuiz('member')">福来，开始测试 →</button>
+    <p class="disclaimer">结果仅供娱乐，测出来不喜欢可以重新测 😂</p>
+  </div>
+
+  <!-- ========== 嬷嬷版开始页 ========== -->
+  <div id="start-mama" class="start-page">
+    <button class="back-btn" onclick="goBack('start-mama')">← 返回选择</button>
+    <div class="badge-sm">嬷 · 嬷 · 版</div>
+    <div class="start-title">你适合做<br/>谁的嬷嬷？</div>
+    <p class="start-sub">
+      "做嬷嬷真的太宏大磅礴了<br/>它歌颂的是大爱，是这个缺爱时代的洪流里的孤独缩影"<br/>
+      💗 10道题，匹配你的登登
+    </p>
+    <div class="members-preview">
+      <div class="member-chip">👑 嬷22x</div>
+      <div class="member-chip">⚡ 嬷Zack</div>
+      <div class="member-chip">🌙 嬷Jeremy</div>
+      <div class="member-chip">🗺️ 嬷LEFT</div>
+      <div class="member-chip">🌟 嬷Su</div>
+    </div>
+    <button class="btn-start pulse" onclick="startQuiz('mama')">开始测我的嬷嬷属性 →</button>
+    <p class="disclaimer">做嬷嬷是一种大爱，测出来不服可以重新测 💗</p>
+  </div>
+
+  <!-- ========== 公公版开始页 ========== -->
+  <div id="start-gong" class="start-page">
+    <button class="back-btn" onclick="goBack('start-gong')">← 返回选择</button>
+    <div class="badge-sm">公 · 公 · 版</div>
+    <div class="start-title">你适合做<br/>谁的公公？</div>
+    <p class="start-sub">
+      "攻力量不是肌肉，是那种让人想往后退一步的气场"<br/>
+      ⚔️ 10道题，测出你的那个攻
+    </p>
+    <div class="members-preview">
+      <div class="member-chip">👑 22x的公公</div>
+      <div class="member-chip">⚡ Zack的公公</div>
+      <div class="member-chip">🌙 Jeremy的公公</div>
+      <div class="member-chip">🗺️ LEFT的公公</div>
+      <div class="member-chip">🌟 Su的公公</div>
+    </div>
+    <button class="btn-start pulse" onclick="startQuiz('gong')">开始测公公属性 →</button>
+    <p class="disclaimer">攻梦女/磕攻向CP专属，测出来共享给同好 🔥</p>
+  </div>
+
+  <!-- ========== 问题页（共用） ========== -->
+  <div id="page-quiz" class="quiz-page">
+    <button class="back-btn" id="quiz-back-btn">← 返回</button>
+    <div class="progress-label" id="progress-label"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:10%"></div>
+    </div>
+    <div class="question-card" id="question-card">
+      <div class="q-number" id="q-number"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+    </div>
+  </div>
+
+  <!-- ========== 结果页（共用） ========== -->
+  <div id="page-result" class="result-page">
+    <div class="result-header" id="result-header"></div>
+    <div class="result-name" id="result-name"></div>
+    <div class="result-en" id="result-en"></div>
+    <div class="result-card">
+      <div class="result-avatar" id="result-avatar"></div>
+      <div class="result-quote" id="result-quote"></div>
+      <div class="result-tags" id="result-tags"></div>
+      <div class="result-desc" id="result-desc"></div>
+      <div class="result-info" id="result-info"></div>
+    </div>
+    <div class="result-btns">
+      <div class="btn-row">
+        <button class="btn-retry" id="btn-retry">🔄 再测一次</button>
+        <button class="btn-share" onclick="shareResult()">分享结果 🎉</button>
+      </div>
+      <button class="btn-other" id="btn-switch-mode">去测另一个版本 →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// 登登版 — 题目数据 [朱志鑫=0, 张泽禹=1, 张极=2, 左航=3, 苏新皓=4]
+// ============================================================
+const memberQuestions = [
+  {
+    emoji: "🍽️",
+    text: "朋友问你「今晚吃什么」，你的第一反应是？",
+    options: [
+      { text: "立刻开始盘今天想吃什么，把选项报出来，吃这件事我最认真", member: 0 },
+      { text: "「看你们，我都行」，但如果大家没主意我来定", member: 1 },
+      { text: "「不能辣！」然后开始认真研究菜单", member: 2 },
+      { text: "「随便，你定」，真的随便，不挑", member: 3 },
+      { text: "「白人饭也行！」沙拉+鸡胸肉+无糖酸奶，营养均衡最重要", member: 4 },
+    ]
+  },
+  {
+    emoji: "🎮",
+    text: "一起玩游戏，你通常是哪种队友？",
+    options: [
+      { text: "会打，但不钻研，打得开心就行，赢了就去吃顿好的庆祝", member: 0 },
+      { text: "MVP，不只靠操作，脑子转得快，总能想到别人没想到的打法", member: 1 },
+      { text: "偶尔上线，但更喜欢户外，不如去骑行", member: 2 },
+      { text: "认真的那个，研究了攻略，但有点悲观，「我们可能赢不了」", member: 3 },
+      { text: "认真练，死磕操作，不服就练，执行力很强", member: 4 },
+    ]
+  },
+  {
+    emoji: "💪",
+    text: "你对健身/运动这件事是什么态度？",
+    options: [
+      { text: "认真练，在乎体型，但训练后的奖励一定是一顿大餐", member: 0 },
+      { text: "喜欢有挑战性的，比如攀岩，纯技巧那种", member: 1 },
+      { text: "喜欢在大自然里动，徒步、骑行，需要风景配合", member: 2 },
+      { text: "骑摩托，不算传统健身，但我觉得算", member: 3 },
+      { text: "舞蹈训练就是我的运动，自律到近乎苛刻", member: 4 },
+    ]
+  },
+  {
+    emoji: "🫠",
+    text: "朋友说你最近「变了」，你的反应是？",
+    options: [
+      { text: "「哪里变了？」真的想了半天，有点懵，但不在意", member: 0 },
+      { text: "「哦？怎么说？」然后开始分析对方说这话的背后逻辑", member: 1 },
+      { text: "立刻认真起来，「我变哪里了，你说」，内心其实很在意", member: 2 },
+      { text: "沉默一下，「可能吧」，心里想了很多但没说出来", member: 3 },
+      { text: "「变好了！」，自信地接，然后给自己一个分析", member: 4 },
+    ]
+  },
+  {
+    emoji: "🏔️",
+    text: "放假了，你最想做什么？",
+    options: [
+      { text: "约朋友撮一顿，吃好睡好，简单就是幸福", member: 0 },
+      { text: "打游戏或者攀岩，要么动脑要么动身体", member: 1 },
+      { text: "去徒步或者骑行，最好是没人去过的路线", member: 2 },
+      { text: "骑摩托出去兜风，一个人也行，不需要目的地", member: 3 },
+      { text: "拿着相机出门拍东西，或者整理贴纸本子，一个人也很充实", member: 4 },
+    ]
+  },
+  {
+    emoji: "😬",
+    text: "大家让你拍一张合照，你通常是哪种？",
+    options: [
+      { text: "拍就拍，没有偶像包袱，被人搞怪了也能配合", member: 0 },
+      { text: "很会找角度，顺手帮大家调一下站位，让照片好看", member: 1 },
+      { text: "立刻搞怪，做个鬼脸或者夸张动作，带动全场气氛", member: 2 },
+      { text: "站好就行，不太爱出风头，随便拍", member: 3 },
+      { text: "自己掏出相机，「让我来拍」，然后认真构图", member: 4 },
+    ]
+  },
+  {
+    emoji: "💬",
+    text: "你怎么表达对朋友的喜欢？",
+    options: [
+      { text: "多照顾一点，帮他们夹菜、想着他们爱吃什么", member: 0 },
+      { text: "给他们制造一点惊喜的小梗，让人觉得被记住了", member: 1 },
+      { text: "会撒娇，黏一下，说「你今天怎么这么好」", member: 2 },
+      { text: "记住很多细节，但说不出口，行动上默默在", member: 3 },
+      { text: "认真夸，具体说哪里好，执行力派的喜欢", member: 4 },
+    ]
+  },
+  {
+    emoji: "🌧️",
+    text: "心情不好的时候，你会怎么处理？",
+    options: [
+      { text: "去吃点好吃的，吃饱了很多烦恼就没了", member: 0 },
+      { text: "打游戏或者去做一件需要专注的事，消耗掉情绪", member: 1 },
+      { text: "出门去户外，走一走就好了，需要空旷的地方", member: 2 },
+      { text: "骑摩托吹吹风，或者一个人待着，闷一阵就过了", member: 3 },
+      { text: "咬咬手指甲，然后给自己定一个今天要完成的小目标", member: 4 },
+    ]
+  },
+  {
+    emoji: "🤝",
+    text: "团队里需要有人拍板做决定，你会怎么做？",
+    options: [
+      { text: "先问大家意见，都说行了再点头，不太爱第一个拿主意", member: 0 },
+      { text: "分析一下局势，给出判断，大家通常会跟", member: 1 },
+      { text: "提一个方案，但气氛是活跃的，讨论得很热烈", member: 2 },
+      { text: "说「你们定吧」，但如果大家都在等，我会给个底线", member: 3 },
+      { text: "有目标就直接推进，执行比讨论重要", member: 4 },
+    ]
+  },
+  {
+    emoji: "✨",
+    text: "别人对你的第一印象通常是什么？",
+    options: [
+      { text: "「这人好帅」，然后慢慢发现是个温柔傻大个", member: 0 },
+      { text: "「这人很聪明」，说话里有梗，反应很快", member: 1 },
+      { text: "「这人好高」，然后发现性格完全不像外表，很会撒娇", member: 2 },
+      { text: "「这人感觉挺外国人的」，骨架小，但很萌", member: 3 },
+      { text: "「这人手怎么这么短」，然后发现跳起舞来完全另一个人", member: 4 },
+    ]
+  },
+];
+
+// ============================================================
+// 嬷嬷版 — 题目数据 [朱志鑫=0, 张泽禹=1, 张极=2, 左航=3, 苏新皓=4]
+// ============================================================
+const mamaQuestions = [
+  {
+    emoji: "🛡️",
+    text: "你的嬷嬷本能最容易被什么类型的人触发？",
+    options: [
+      { text: "气场超强但眉眼很柔，那种硬外壳里藏着什么的感觉，一眼就想守着他", member: 0 },
+      { text: "大大方方、不扭捏，说「我就是需要被保护的那种」，心直接化了", member: 1 },
+      { text: "平时严肃，偶尔说话带点奇怪的波浪音，反差感直接击中人", member: 2 },
+      { text: "嘴上挺硬但眼神里全是期待，傲娇小孩类型，想哄", member: 3 },
+      { text: "笑起来整个房间都亮了，就觉得这种人全世界都该好好待他", member: 4 },
+    ]
+  },
+  {
+    emoji: "💭",
+    text: "做嬷嬷这件事，你最享受哪个部分？",
+    options: [
+      { text: "守护感——他好像需要一个人帮他挡风，而那个人就是我", member: 0 },
+      { text: "被驯服感——他越是坦然承认自己需要被宠，我越是心甘情愿", member: 1 },
+      { text: "滞后顿悟感——他说的话当时没懂，三天后突然懂了，太妙了", member: 2 },
+      { text: "传染感——不知不觉说话跟他一样了，感觉自己变成他的人了", member: 3 },
+      { text: "心疼感——他笑得那么真，就觉得这个世界不能辜负他", member: 4 },
+    ]
+  },
+  {
+    emoji: "🌸",
+    text: "他做了一个特别可爱的举动，你第一反应是？",
+    options: [
+      { text: "「他哪里是小孩，他是公主，而我要守护他」（内心独白极其正经）", member: 0 },
+      { text: "「不行了，嫁给粉丝这种话他真的敢说，我真的要蒸发」", member: 1 },
+      { text: "「他刚才说的是地母感吗，一个男孩子身上的地母感，我需要消化一下」", member: 2 },
+      { text: "「他又在故意绷着脸，但眼神全出卖他了」——内心把他看穿了但没说", member: 3 },
+      { text: "「他就这么一笑，我今天的防线直接没了」", member: 4 },
+    ]
+  },
+  {
+    emoji: "🤱",
+    text: "如果给你的嬷嬷风格贴一个标签，你觉得是哪种？",
+    options: [
+      { text: "骑士型——谁都不许欺负他，我来", member: 0 },
+      { text: "溺爱型——要什么给什么，无条件", member: 1 },
+      { text: "逆向被教育型——平时被他教做人，但嬷感反而更强了", member: 2 },
+      { text: "大姐姐型——可以哄他，也可以被他哄，双向的", member: 3 },
+      { text: "快乐来源型——他笑我就满足了，就这么简单", member: 4 },
+    ]
+  },
+  {
+    emoji: "😭",
+    text: "嬷着嬷着突然被自己感动了，是因为什么？",
+    options: [
+      { text: "嬷他嬷到某一刻突然意识到，我是真的铁了心要护着他，泪目", member: 0 },
+      { text: "想到他那种坦然，觉得他就是该被好好对待的人，湿眼眶了", member: 1 },
+      { text: "「不管他是小动物还是人生导师，我都铁了心嬷他」——这个觉悟让我觉得自己好伟大", member: 2 },
+      { text: "某天意识到自己对他的包容底线一直在往后退，而且我完全不在意——这种感觉很奇妙", member: 3 },
+      { text: "「做嬷嬷这件事真的太宏大磅礴了，这不是小爱，这是大爱」——被自己感动哭了", member: 4 },
+    ]
+  },
+  {
+    emoji: "🍽️",
+    text: "他在饭桌上，你最想干什么？",
+    options: [
+      { text: "给他夹菜，多夹几次，顺便把周围奇怪的眼神都替他挡掉", member: 0 },
+      { text: "坐在他旁边看他吃，他吃东西好看，看着就够了", member: 1 },
+      { text: "跟他聊天，他每句话都有点东西，想边吃边把他说的记下来", member: 2 },
+      { text: "假装随便夹了点菜递过去，其实从他坐下来就一直在帮他注意饭桌上的事", member: 3 },
+      { text: "就看他笑着吃东西，然后偷偷想他以后要一直这么快乐", member: 4 },
+    ]
+  },
+  {
+    emoji: "💪",
+    text: "有人在网上说他坏话，你的反应是？",
+    options: [
+      { text: "冷静整理，精准反驳，有理有据，骑士上线", member: 0 },
+      { text: "「你了解过他吗，你知道他是什么人吗」然后开始科普", member: 1 },
+      { text: "「你连他一句话都没听懂，你没资格评价他」，淡淡的但很有力量", member: 2 },
+      { text: "很冷静，但杀伤力很强——逐条反驳，不动声色，对方下线了", member: 3 },
+      { text: "「你说他坏话，你有心吗」直接灵魂发问", member: 4 },
+    ]
+  },
+  {
+    emoji: "🎭",
+    text: "他穿了一身特别出圈的造型出现，你的反应是？",
+    options: [
+      { text: "截图，设壁纸，永久守护，任何造型都是公主", member: 0 },
+      { text: "「穿啥都好看，他天生就是这样的，不服不行」心脏骤停ing", member: 1 },
+      { text: "「高个子的那种气场，普通人get不到，但我get到了」（一人懂得）", member: 2 },
+      { text: "「他天生就有种让人移不开眼的劲」，然后默默截图收藏", member: 3 },
+      { text: "截图保存，整理发帖，「1原图 2我眼中 3所有人眼中」", member: 4 },
+    ]
+  },
+  {
+    emoji: "🌙",
+    text: "深夜刷他物料刷到停不下来，你在刷什么？",
+    options: [
+      { text: "他面无表情说出金句的合集，每次都看不懂，每次都觉得帅", member: 0 },
+      { text: "那段双人舞的视频，反复看，还有他各种采访里坦然的状态", member: 1 },
+      { text: "粉丝整理的他的语录截图和梗图，动辄几千赞那种，每条都有点东西", member: 2 },
+      { text: "他说话的合集——他那种笑着说话的状态，反复看，看不腻", member: 3 },
+      { text: "那条「嬷他很神圣」的帖子，几百赞，每条评论都认真看完", member: 4 },
+    ]
+  },
+  {
+    emoji: "💌",
+    text: "如果可以给你嬷的那个人写一句话，你会写什么？",
+    options: [
+      { text: "「你什么都不用做，就这样，我守着你」", member: 0 },
+      { text: "「你说自己需要被保护，我想让你知道，这里有人一直在」", member: 1 },
+      { text: "「你说的话我当时没懂，但后来全都懂了，谢谢你」", member: 2 },
+      { text: "「谢谢你，我好像因为嬷你，变成了一个更温柔的人」", member: 3 },
+      { text: "「做你的嬷嬷，是我这个缺爱时代里收到的最宏大磅礴的礼物」", member: 4 },
+    ]
+  },
+];
+
+// ============================================================
+// 登登版结果数据
+// ============================================================
+const memberResults = [
+  {
+    name: "朱志鑫",
+    en: "22x",
+    emoji: "👑",
+    quote: "「长得很凌厉，但其实是个温柔的傻大个」——看过他的人，基本都会说",
+    tags: ["队长 C位", "重庆男孩", "大智若愚", "没有偶像包袱", "碳水爱好者"],
+    desc: "你测出来是22x！外表凌厉，实际上是个温柔、没什么架子的大个子。不太爱抢先拿主意，但大家都会自然地等你点头。你对吃这件事高度认真，训练完最期待的就是那顿饭。你有一种特殊的魔力——让人觉得你帅，又觉得你傻，然后不知不觉就喜欢你了。换句话说：你不是最会说话的那个，但你在场，大家就踏实。",
+    birthday: "2005.11.19",
+    hometown: "重庆",
+    position: "C位 · 队长",
+  },
+  {
+    name: "张泽禹",
+    en: "Zack",
+    emoji: "⚡",
+    quote: "「情商高、有梗、脑子快，是那种你会发现他把所有人都看在眼里的人」",
+    tags: ["团队主心骨", "哈尔滨人", "梗王", "攀岩玩家", "高情商"],
+    desc: "你测出来是Zack！你是团队里最有智慧的那个——不是最聒噪的，但最能看清局势。你反应很快，接梗稳准狠，能在任何场合制造出记忆点。你玩游戏很聪明，攀岩也很享受，喜欢需要动脑和技术的挑战。别人在聊天，你已经在想下一步了。",
+    birthday: "2007.04.30",
+    hometown: "黑龙江哈尔滨",
+    position: "团队主心骨",
+  },
+  {
+    name: "张极",
+    en: "Jeremy",
+    emoji: "🌙",
+    quote: "「186cm，不能吃辣，爱撒娇，会徒步——这个人的设定真的很矛盾但很好嗑」",
+    tags: ["团里最高", "户外玩家", "爱撒娇", "内心细腻", "气氛担当"],
+    desc: "你测出来是Jeremy！外表高挑，内心细腻，性格和身高完全不成正比——喜欢撒娇，情绪外放，是团里最能搞气氛的。你喜欢户外，徒步骑行随时走，但不能吃辣这一点很需要被照顾。你有一种特别的反差感：看起来帅气高大，靠近了才发现是个很黏糊的有趣小孩。",
+    birthday: "2007.02.03",
+    hometown: "江苏常州",
+    position: "气氛担当",
+  },
+  {
+    name: "左航",
+    en: "LEFT",
+    emoji: "🗺️",
+    quote: "「骨架小，长得有点像外国人，做饭很好吃，骑摩托，但是有点悲观」——矛盾的可爱",
+    tags: ["贵州遵义", "摩托骑手", "厨艺担当", "心思细腻", "最爱这个团"],
+    desc: "你测出来是LEFT！骨架小，长得有点像外国人，但性格是纯纯直男。喜欢骑摩托，做饭很好吃，对团队感情最深。你心思细腻，记住了所有人的细节，但不太说出口。有时候会有点悲观，觉得事情不太会成，但行动上从不缺席。你是那种让人觉得「他在，我就放心」的人。",
+    birthday: "2006.05.22",
+    hometown: "贵州遵义",
+    position: "厨艺担当 · 团魂",
+  },
+  {
+    name: "苏新皓",
+    en: "Su",
+    emoji: "🌟",
+    quote: "「舞台上自律到极致，台下在咬手指甲往物件上贴贴纸」——两面都很真实",
+    tags: ["重庆男孩", "舞蹈天花板", "摄影爱好者", "贴纸收集狂", "白人饭爱好者"],
+    desc: "你测出来是Su！舞蹈水平极高，自律、有野心、执行力强，是那种给自己定了目标就一定要完成的人。但台下的你有点呆，爱咬手指甲，爱把贴纸贴满自己的东西，爱拍照，走路容易摔。你的反差让人很难不喜欢——在舞台上是另一个人，下了台还是个有点可爱的小孩。",
+    birthday: "2007.01.12",
+    hometown: "重庆",
+    position: "舞蹈担当",
+  },
+];
+
+// ============================================================
+// 嬷嬷版结果数据
+// ============================================================
+const mamaResults = [
+  {
+    name: "朱志鑫嬷嬷",
+    en: "志鑫公主の骑士",
+    emoji: "🛡️",
+    quote: "「粉上他立马化身骑士，谁都不许欺负他」——骑士嬷嬷的自我介绍",
+    tags: ["守护骑士型", "美受天花板守护者", "芝士=志鑫骑士", "公主专属骑士", "谁都不许欺负他"],
+    desc: "你是天生的骑士型嬷嬷！你的嬷嬷本能一旦激活，就直接进入守护模式。你的保护欲是「谁都不许欺负他」级别的，不是普通嬷嬷，是骑士嬷嬷。你看到他那张柔美的脸，心里会自动发誓要护着他，然后把这个信念当成人生信条。你做事稳，守护欲强，不是要宠他，是要挡在他前面。",
+    type: "守护骑士型嬷嬷",
+    match: "朱志鑫 22x",
+    style: "骑士守护·战斗力MAX",
+  },
+  {
+    name: "张泽禹嬷嬷",
+    en: "美帝花の守护者",
+    emoji: "🌸",
+    quote: "「他超适合嬷的，完全没有男人病，大大方方说自己是被保护的类型」——溺爱嬷嬷入坑手记",
+    tags: ["溺爱型嬷嬷", "忙内守护者", "天生老婆怎么能不嬷", "美帝花粉妈", "泽禹妈妈"],
+    desc: "你是天生的溺爱型嬷嬷！你被他「完全不扭捏、大方承认自己需要被保护」的那股劲彻底收服。不是被帅到，是被他那种坦然击中的。你的嬷嬷逻辑很简单：他就是该被捧在手心里的那种人，他发什么你都第一个接着，他跳什么你都第一个鼓掌。无条件溺爱，一点不嫌多。",
+    type: "溺爱型嬷嬷",
+    match: "张泽禹 Zack",
+    style: "无条件溺爱·忙内守护",
+  },
+  {
+    name: "张极嬷嬷",
+    en: "人生导师の逆向嬷",
+    emoji: "📖",
+    quote: "「地母感很强，性格底色完全温柔，很清纯但又特别吸引人，谁说高个子不是妹」——悟道型嬷嬷自述",
+    tags: ["逆向嬷嬷", "被语录教做人", "地母感get到了", "高个妹妹守护者", "悟道型嬷嬷"],
+    desc: "你是最特别的嬷嬷——被他反向教做人之后，嬷感不减反增！你get到了那种高个子男孩身上独有的地母感，在他偶尔露出反差萌的时候，内心同时发生了两件事：第一，被萌到，第二，想把他护着。你做嬷嬷有点像修行，他说的话你要悟好几遍，悟完了嬷感更强了。粉丝整理的语录梗图你全都读完了，然后更加坚定地嬷他。",
+    type: "悟道型嬷嬷",
+    match: "张极 Jeremy",
+    style: "精神共鸣·逆向嬷",
+  },
+  {
+    name: "左航嬷嬷",
+    en: "傲娇小孩の大姐姐",
+    emoji: "🎀",
+    quote: "「他嘴上不说，眼神全出卖他了——做他的大姐姐，是双向治愈」——大姐姐型嬷嬷自述",
+    tags: ["大姐姐型嬷嬷", "傲娇克星", "眼神看穿一切", "双向奔赴嬷嬷", "温柔但有力量"],
+    desc: "你是最懂他的大姐姐嬷嬷！你一眼看穿了「嘴上绷着但眼神全出卖」的傲娇本质，不会被他的硬气表面糊弄。你知道他骨子里需要被哄，但你不点破，你只是默默在那里。你做嬷嬷是双向的：你哄他，他也在不经意间治愈你。嬷嬷界最温柔的大姐姐，也是最有力量的那种。",
+    type: "大姐姐型嬷嬷",
+    match: "左航 LEFT",
+    style: "双向奔赴·傲娇克星",
+  },
+  {
+    name: "苏新皓嬷嬷",
+    en: "铲嬷の大爱哲学",
+    emoji: "🌟",
+    quote: "「做嬷嬷真的太宏大磅礴了，它歌颂的是大爱，是这个缺爱时代里每个人的孤独缩影」——铲嬷派宣言",
+    tags: ["铲嬷哲学派", "大爱嬷嬷", "被自己伟大哭了", "神圣感嬷嬷", "嬷感上升宇宙级"],
+    desc: "你是嬷嬷里最哲学的那一类——铲嬷派！你嬷着嬷着被自己感动了，然后把这种感情升华成了对整个时代的关怀。你认为嬷他不是小爱，是大爱，是宏大磅礴的。他的一个笑，你能联想到这个缺爱时代里所有人的孤独缩影。你不只是在嬷一个人，你在做一件神圣的事。",
+    type: "大爱哲学型嬷嬷",
+    match: "苏新皓 Su",
+    style: "铲嬷哲学·大爱无疆",
+  },
+];
+
+// ============================================================
+// 公公版 — 题目数据 [朱志鑫=0, 张泽禹=1, 张极=2, 左航=3, 苏新皓=4]
+// ============================================================
+const gongQuestions = [
+  {
+    emoji: "🌩️",
+    text: "什么样的气场会让你立刻觉得「这人好攻」？",
+    options: [
+      { text: "本来以为他是偶像范，结果发现没有任何包袱，反而更有压迫感", member: 0 },
+      { text: "脑子快、看穿所有人但不动声色，那种智力碾压的攻", member: 1 },
+      { text: "个子高，沉着，偶尔露出一点点凌厉的眼神就够了", member: 2 },
+      { text: "骨架很小，但眼神很直、很硬，不按牌理出牌的攻", member: 3 },
+      { text: "平时看起来有点呆，但投入的时候状态完全变了，强度拉满", member: 4 },
+    ]
+  },
+  {
+    emoji: "🎯",
+    text: "你磕攻向CP，最享受的是哪种剧情？",
+    options: [
+      { text: "力量感+温柔，凌厉外表底下藏着宠溺——反差攻", member: 0 },
+      { text: "主导一切，提前算好所有可能，把受护在手心里的那种", member: 1 },
+      { text: "高个子走在前面，受跟在后面——身高压制攻", member: 2 },
+      { text: "看起来佛系，但真的生气了会吓到受——沉默攻", member: 3 },
+      { text: "平时被说呆，上了正事完全不一样——实力碾压攻", member: 4 },
+    ]
+  },
+  {
+    emoji: "💬",
+    text: "他开口说话，什么状态最让你觉得「攻感拉满」？",
+    options: [
+      { text: "话不多，但每次发言都是重量级，大家自然安静下来听", member: 0 },
+      { text: "说话有梗，接话很快，聊两句就能让对方招架不住", member: 1 },
+      { text: "偶尔突然冒出一句很凌厉的话，和平时反差极大", member: 2 },
+      { text: "直来直去，不绕弯子，有一种让人无法反驳的气势", member: 3 },
+      { text: "平时话少，但认真表达时字字有力，让你想被他说服", member: 4 },
+    ]
+  },
+  {
+    emoji: "🏋️",
+    text: "看到他在运动，你觉得攻感最足的是哪种画面？",
+    options: [
+      { text: "健身时那种腿部的爆发力和肌肉线条，力量感直接给到位", member: 0 },
+      { text: "攀岩，靠技术和脑子征服路线，冷静且精准", member: 1 },
+      { text: "徒步、骑行，长腿迈开步子，一种遥遥领先的从容", member: 2 },
+      { text: "骑摩托，小骨架撑起的那股横劲，反差攻力量", member: 3 },
+      { text: "舞台上的爆发力，练得最狠、跳得最投入的那种不可撼动", member: 4 },
+    ]
+  },
+  {
+    emoji: "😶",
+    text: "他的哪种表情最让你觉得「完了，被攻到了」？",
+    options: [
+      { text: "面无表情看着你，什么都没说，但你不敢先开口", member: 0 },
+      { text: "眼神里有点笑意，但你知道他把你看穿了，一点都没说出来", member: 1 },
+      { text: "一般都是温和的，但某个瞬间突然认真，整个人气场变了", member: 2 },
+      { text: "明明在生气，但表情很克制，那种压着的感觉比发火更有力量", member: 3 },
+      { text: "平时有点呆，但真正投入做一件事时那个专注的眼神，彻底变了", member: 4 },
+    ]
+  },
+  {
+    emoji: "🤜",
+    text: "他护着受的方式，你觉得哪种最攻？",
+    options: [
+      { text: "挡在前面，不多解释，身体力行地护着，温柔且笃定", member: 0 },
+      { text: "提前把麻烦解决掉，受根本不知道他挡了什么", member: 1 },
+      { text: "走在受旁边，无声但存在感巨大，谁靠近他都会先掂量一下", member: 2 },
+      { text: "平时不说，但真有事的时候第一个冲过来，直接且有效", member: 3 },
+      { text: "自律和强大就是对受最好的保护，他强了，受就稳了", member: 4 },
+    ]
+  },
+  {
+    emoji: "🎮",
+    text: "他玩游戏的状态，让你磕到了什么？",
+    options: [
+      { text: "随意打但赢了，大智若愚那种，比认真的人赢得更漂亮", member: 0 },
+      { text: "脑子比手快，总在意料之外做出关键操作，队友都跟着他", member: 1 },
+      { text: "他更爱户外，不在乎输赢，但上了就全力——随意攻", member: 2 },
+      { text: "认真研究攻略，但嘴上说「可能赢不了」，然后赢了——嘴硬攻", member: 3 },
+      { text: "死磕、不服、练——执行力碾压其他人，赢是一定要赢的", member: 4 },
+    ]
+  },
+  {
+    emoji: "⚡",
+    text: "他发脾气/展示强硬的那一面，你觉得哪种最攻？",
+    options: [
+      { text: "平时很好说话，真生气了是那种冷冷的压迫感，比大喊更可怕", member: 0 },
+      { text: "不会轻易露出来，但一旦露出来逻辑和嘴都没人能赢", member: 1 },
+      { text: "力气其实不是最大的，但气场撑得住场子，存在感压全场", member: 2 },
+      { text: "直接、硬气、讲道理，认为自己对的事情绝对不退步", member: 3 },
+      { text: "不会乱发火，是那种沉默积累之后一击的感觉，很稳", member: 4 },
+    ]
+  },
+  {
+    emoji: "🌙",
+    text: "你深夜磕他做攻，最享受的是哪种画面？",
+    options: [
+      { text: "他面无表情站在那里，受站在他旁边，周围人都在看，但他只看受", member: 0 },
+      { text: "他提前想到了所有受没想到的，把一切安排好，受才后知后觉发现", member: 1 },
+      { text: "他比受高很多，走在前面，偶尔回头，那个回头的瞬间直接原地去世", member: 2 },
+      { text: "他骑着摩托，受坐后座——只有这一个画面就够了", member: 3 },
+      { text: "他在台上完全是另一个人，而台下的受是唯一一个知道他私下有多傻的", member: 4 },
+    ]
+  },
+  {
+    emoji: "💘",
+    text: "最终，你磕的是哪种攻？",
+    options: [
+      { text: "大智若愚型攻——看起来什么都无所谓，实际上把受护得严严实实", member: 0 },
+      { text: "高智商型攻——提前把所有路都算好了，受只需要往前走就行", member: 1 },
+      { text: "反差型攻——平时爱撒娇，但关键时刻气场瞬间翻转", member: 2 },
+      { text: "直男硬核攻——不说花话，直接行动，认准就是认准了", member: 3 },
+      { text: "实力型攻——舞台上那个强度，下了台还是会咬手指的那个人", member: 4 },
+    ]
+  },
+];
+
+// ============================================================
+// 公公版结果数据
+// ============================================================
+const gongResults = [
+  {
+    name: "朱志鑫的公公",
+    en: "大智若愚攻",
+    emoji: "👑⚔️",
+    quote: "「长得很凌厉，实际上一点架子都没有——但就是这个反差，攻感反而更难挡」",
+    tags: ["大智若愚攻", "反差攻", "温柔力量型", "无偶像包袱攻", "护受于无形"],
+    desc: "你的公公是大智若愚型攻！外表凌厉，骨子里温柔，没有任何包袱。他不是靠大喊大叫来展示力量，而是那种安静站在那里、全场自然退让的气场攻。你磕的是那种「看起来好说话，但谁都知道不能惹」的反差。他护受是不动声色地护，受可能根本不知道他挡了什么。",
+    match: "朱志鑫 22x",
+    type: "大智若愚·反差攻",
+    style: "温柔在外，锋芒藏内",
+  },
+  {
+    name: "张泽禹的公公",
+    en: "高智商主导攻",
+    emoji: "⚡⚔️",
+    quote: "「脑子比所有人都快，把所有人都看在眼里，但表面上只是在笑——这就是攻力量」",
+    tags: ["高智商攻", "梗王攻", "团队主心骨攻", "把受算进去了", "攀岩攻"],
+    desc: "你的公公是高智商主导型攻！他不靠蛮力，靠的是脑子——永远在两步之前想到接下来的事。他情商极高，接梗稳准狠，任何场合都能主导节奏。你磕的是那种「他早就算好了，受只是还不知道」的掌控攻。他玩游戏时的脑子，攀岩时的精准，说话时的梗——全是攻感。",
+    match: "张泽禹 Zack",
+    type: "高智商·主导攻",
+    style: "运筹帷幄，受只管跟着走",
+  },
+  {
+    name: "张极的公公",
+    en: "反差气场攻",
+    emoji: "🌙⚔️",
+    quote: "「186cm，平时爱撒娇，但某个瞬间眼神一变——整个人气场全翻了，那个才是真攻」",
+    tags: ["反差攻", "身高压制攻", "撒娇攻", "气场翻转攻", "户外征服攻"],
+    desc: "你的公公是反差气场型攻！平时爱撒娇、爱搞气氛，但身高在那里，偶尔眼神一认真，整个人的攻感立刻翻转。你磕的是那种「你以为他是个可爱小孩，结果发现他走在前面你根本跟不上」的反差。他徒步骑行时的从容，那条长腿，偶尔一句凌厉的话——都是你磕攻的理由。",
+    match: "张极 Jeremy",
+    type: "反差气场·身高压制攻",
+    style: "撒娇在外，气场翻转在内",
+  },
+  {
+    name: "左航的公公",
+    en: "硬核直男攻",
+    emoji: "🗺️⚔️",
+    quote: "「骨架小，长得有点外国人感，但眼神很直很硬——那种不按牌理出牌的气势才是真攻感」",
+    tags: ["直男硬核攻", "摩托骑手攻", "不服就是不服攻", "沉默型攻", "心思细腻但嘴很直"],
+    desc: "你的公公是硬核直男型攻！骨架小，看起来萌，但性格很直，认定的事情绝对不退步。你磕的是那种「他骑着摩托，你坐后座，他不说花话但你知道他认准你了」的直男攻。他有点悲观，会说「可能不行」，但行动上从不缺席——这种嘴硬心软的反差，也是攻感。",
+    match: "左航 LEFT",
+    type: "硬核直男·摩托攻",
+    style: "嘴硬心软，骑摩托接你",
+  },
+  {
+    name: "苏新皓的公公",
+    en: "实力碾压攻",
+    emoji: "🌟⚔️",
+    quote: "「台下爱咬手指、爱贴贴纸，但舞台上那个强度——那才是他藏着的攻力量」",
+    tags: ["实力型攻", "舞台碾压攻", "台上台下反差攻", "自律攻", "有野心的攻"],
+    desc: "你的公公是实力碾压型攻！台下有点呆，爱咬手指，爱贴贴纸，看起来是个可爱小孩。但给他一个舞台，那个强度和投入感会让你意识到——他只是选择了平时不用这股劲而已。你磕的是那种「台下你觉得他好可爱，台上你不敢直视」的实力攻。他的自律、野心、执行力，就是最强的攻力量。",
+    match: "苏新皓 Su",
+    type: "实力碾压·台上台下反差攻",
+    style: "台下贴贴纸，台上碾压你",
+  },
+];
+
+
+// ============================================================
+// 全局状态
+// ============================================================
+let currentMode = 'member'; // 'member' | 'mama'
+let currentQ = 0;
+let scores = [0,0,0,0,0];
+
+// ============================================================
+// 页面切换逻辑
+// ============================================================
+function showAll(ids, show) {
+  ['page-mode','start-member','start-mama','start-gong','page-quiz','page-result'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = show;
+  });
+}
+
+function showStart(mode) {
+  currentMode = mode;
+  document.body.setAttribute('data-mode', mode);
+  showAll([`start-${mode}`], 'block');
+}
+
+function goBack(fromPage) {
+  document.body.removeAttribute('data-mode');
+  showAll(['page-mode'], 'block');
+}
+
+function startQuiz(mode) {
+  currentMode = mode;
+  currentQ = 0;
+  scores = [0,0,0,0,0];
+  document.getElementById('quiz-back-btn').onclick = () => {
+    showAll([`start-${mode}`], 'block');
+  };
+  showAll(['page-quiz'], 'block');
+  renderQuestion();
+}
+
+// ============================================================
+// 渲染题目
+// ============================================================
+function renderQuestion() {
+  const questions = currentMode === 'member' ? memberQuestions : (currentMode === 'mama' ? mamaQuestions : gongQuestions);
+  const q = questions[currentQ];
+  const total = questions.length;
+  const pct = ((currentQ + 1) / total * 100).toFixed(0);
+
+  document.getElementById('progress-label').textContent = `第 ${currentQ+1} 题 / 共 ${total} 题`;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('q-number').textContent = `Q ${String(currentQ+1).padStart(2,'0')}`;
+  document.getElementById('q-text').innerHTML = `<span class="q-emoji">${q.emoji}</span>${q.text}`;
+
+  const labels = ['A','B','C','D','E'];
+  const shuffled = q.options.map(o => ({...o}));
+  shuffleArray(shuffled);
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  shuffled.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-label">${labels[idx]}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectOption(opt.member, btn);
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectOption(memberIdx, btn) {
+  document.querySelectorAll('.option-btn').forEach(b => b.onclick = null);
+  btn.classList.add('selected');
+  scores[memberIdx]++;
+  setTimeout(() => {
+    currentQ++;
+    const questions = currentMode === 'member' ? memberQuestions : (currentMode === 'mama' ? mamaQuestions : gongQuestions);
+    if (currentQ < questions.length) {
+      const card = document.getElementById('question-card');
+      card.style.opacity = '0';
+      card.style.transform = 'translateX(30px)';
+      setTimeout(() => {
+        renderQuestion();
+        card.style.transition = 'none';
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(-30px)';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          card.style.opacity = '1';
+          card.style.transform = 'translateX(0)';
+        }));
+      }, 200);
+    } else {
+      showResult();
+    }
+  }, 320);
+}
+
+// ============================================================
+// 显示结果
+// ============================================================
+function showResult() {
+  const results = currentMode === 'member' ? memberResults : (currentMode === 'mama' ? mamaResults : gongResults);
+  const maxScore = Math.max(...scores);
+  const winner = scores.indexOf(maxScore);
+  const r = results[winner];
+
+  document.getElementById('result-header').textContent = currentMode === 'member'
+    ? '✨ 你的灵魂登登是 ✨'
+    : currentMode === 'mama' ? '💗 你最适合做的嬷嬷是 💗'
+    : '⚔️ 你的公公是 ⚔️';
+  document.getElementById('result-name').textContent = r.name;
+  document.getElementById('result-en').textContent = r.en;
+  document.getElementById('result-avatar').textContent = r.emoji;
+  document.getElementById('result-quote').textContent = r.quote;
+  document.getElementById('result-tags').innerHTML = r.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  document.getElementById('result-desc').textContent = r.desc;
+
+  if (currentMode === 'member') {
+    document.getElementById('result-info').innerHTML = `
+      <div class="info-item"><div class="info-label">生日</div><div class="info-val">${r.birthday}</div></div>
+      <div class="info-item"><div class="info-label">家乡</div><div class="info-val">${r.hometown}</div></div>
+      <div class="info-item"><div class="info-label">组合定位</div><div class="info-val">${r.position}</div></div>
+    `;
+  } else if (currentMode === 'mama') {
+    document.getElementById('result-info').innerHTML = `
+      <div class="info-item"><div class="info-label">嬷的对象</div><div class="info-val">${r.match}</div></div>
+      <div class="info-item"><div class="info-label">嬷嬷类型</div><div class="info-val">${r.type}</div></div>
+      <div class="info-item"><div class="info-label">嬷嬷风格</div><div class="info-val">${r.style}</div></div>
+    `;
+  } else {
+    document.getElementById('result-info').innerHTML = `
+      <div class="info-item"><div class="info-label">你的公公</div><div class="info-val">${r.match}</div></div>
+      <div class="info-item"><div class="info-label">攻力量类型</div><div class="info-val">${r.type}</div></div>
+      <div class="info-item"><div class="info-label">公公风格</div><div class="info-val">${r.style}</div></div>
+    `;
+  }
+
+  const modeOrder = ['member', 'mama', 'gong'];
+  const nextMode = modeOrder[(modeOrder.indexOf(currentMode) + 1) % 3];
+  const nextLabel = nextMode === 'member' ? '去测你是哪个登登 →' : nextMode === 'mama' ? '去测你适合做谁的嬷嬷 →' : '去测你适合做谁的公公 →';
+  document.getElementById('btn-switch-mode').textContent = nextLabel;
+  document.getElementById('btn-switch-mode').onclick = () => showStart(nextMode);
+  document.getElementById('btn-retry').onclick = () => startQuiz(currentMode);
+
+  showAll(['page-result'], 'block');
+  launchConfetti();
+}
+
+// ============================================================
+// 分享
+// ============================================================
+function shareResult() {
+  const name = document.getElementById('result-name').textContent;
+  const text = currentMode === 'mama'
+    ? `我测出来最适合做「${name}」！铲嬷福来们快来测 👇`
+    : currentMode === 'gong'
+    ? `我测出来适合做「${name}」的公公！攻梦女快来测 👇`
+    : `我在提欧皮测试里测出来是 ${name}！福来们快来测 👇`;
+  if (navigator.share) {
+    navigator.share({ title: '提欧皮测测测', text });
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('已复制到剪贴板，快发给福来们！🎉');
+    });
+  }
+}
+
+// ============================================================
+// 工具函数
+// ============================================================
+function shuffleArray(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#f9c3ff','#a78bfa','#67e8f9','#fde68a','#86efac','#fb7185'];
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    const size = Math.random()*9+5;
+    el.style.cssText = `
+      left:${Math.random()*100}vw;top:-20px;
+      width:${size}px;height:${size}px;
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation:fall ${Math.random()*2+1.5}s linear ${Math.random()*0.8}s forwards;
+    `;
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+const fallStyle = document.createElement('style');
+fallStyle.textContent = `
+  @keyframes fall {
+    0%   { transform:translateY(0) rotate(0deg);   opacity:1; }
+    100% { transform:translateY(110vh) rotate(720deg); opacity:0; }
+  }
+`;
+document.head.appendChild(fallStyle);
+
+// 初始状态
+document.getElementById('page-mode').style.display = 'block';
+</script>
+</body>
+</html>
